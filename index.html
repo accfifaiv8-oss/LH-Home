@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeLand - Bất Động Sản Bắc Ninh & Toàn Quốc</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .hero-bg {
+            background-image: linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)), url('https://picsum.photos/id/1015/1920/1080');
+            background-size: cover;
+            background-position: center;
+        }
+        .property-card {
+            transition: all 0.3s ease;
+        }
+        .property-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl">🏠</span>
+                    <div class="text-2xl font-bold text-emerald-600">HomeLand</div>
+                </div>
+                
+                <div class="hidden md:flex gap-8 text-gray-700 font-medium">
+                    <a href="#" class="hover:text-emerald-600">Trang chủ</a>
+                    <a href="#listings" class="hover:text-emerald-600">Nhà đất</a>
+                    <a href="#" class="hover:text-emerald-600">Cho thuê</a>
+                    <a href="#" class="hover:text-emerald-600">Dự án</a>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <button onclick="showPostModal()" 
+                            class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-2xl font-semibold flex items-center gap-2 transition">
+                        <i class="fas fa-plus"></i> Đăng tin bán
+                    </button>
+                    <button class="border border-emerald-600 text-emerald-600 hover:bg-emerald-50 px-5 py-2.5 rounded-2xl font-medium">Đăng nhập</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero-bg h-screen flex items-center text-white">
+        <div class="max-w-5xl mx-auto text-center px-6">
+            <h1 class="text-5xl md:text-7xl font-bold leading-tight mb-6">
+                Tìm ngôi nhà mơ ước<br>tại <span class="text-emerald-400">Bắc Ninh</span>
+            </h1>
+            <p class="text-2xl mb-10">Hàng trăm bất động sản thật • Giá tốt • Pháp lý rõ ràng</p>
+            
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl p-2 shadow-2xl">
+                <div class="flex flex-col md:flex-row gap-2">
+                    <input id="searchInput" type="text" placeholder="Tìm theo khu vực, dự án, giá..." 
+                           class="flex-1 px-8 py-5 text-gray-800 rounded-3xl focus:outline-none text-lg" onkeyup="if(event.key==='Enter') filterProperties()">
+                    <button onclick="filterProperties()" 
+                            class="bg-emerald-600 hover:bg-emerald-700 px-12 py-5 rounded-3xl font-semibold text-lg flex items-center gap-3">
+                        <i class="fas fa-search"></i> Tìm kiếm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Listings -->
+    <section id="listings" class="max-w-7xl mx-auto px-6 py-20">
+        <div class="flex justify-between items-center mb-12">
+            <h2 class="text-4xl font-bold text-gray-800">Bất động sản đang bán</h2>
+            <select id="typeFilter" onchange="filterProperties()" class="border-2 border-gray-200 rounded-2xl px-6 py-3 text-lg">
+                <option value="">Tất cả loại</option>
+                <option value="Nhà phố">Nhà phố</option>
+                <option value="Biệt thự">Biệt thự</option>
+                <option value="Đất nền">Đất nền</option>
+                <option value="Chung cư">Chung cư</option>
+            </select>
+        </div>
+
+        <div id="propertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            <!-- JS sẽ render vào đây -->
+        </div>
+    </section>
+
+    <!-- Modal chi tiết -->
+    <div id="modal" class="hidden fixed inset-0 bg-black/70 z-[999] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[95vh] overflow-hidden">
+            <div class="flex justify-end p-4 border-b">
+                <button onclick="closeModal()" class="text-4xl leading-none text-gray-400 hover:text-gray-600">×</button>
+            </div>
+            <div class="p-8 md:flex gap-10">
+                <div class="md:w-1/2">
+                    <img id="modalImg" class="w-full rounded-2xl shadow-lg" alt="">
+                </div>
+                <div class="md:w-1/2 mt-6 md:mt-0">
+                    <div id="modalPrice" class="text-4xl font-bold text-emerald-600"></div>
+                    <h2 id="modalTitle" class="text-3xl font-semibold mt-3"></h2>
+                    <p id="modalLocation" class="text-gray-500 mt-1"></p>
+                    
+                    <div class="flex gap-8 my-8 text-xl">
+                        <div><i class="fas fa-bed text-emerald-600"></i> <span id="modalBed"></span></div>
+                        <div><i class="fas fa-bath text-emerald-600"></i> <span id="modalBath"></span></div>
+                        <div><i class="fas fa-ruler-combined text-emerald-600"></i> <span id="modalArea"></span>m²</div>
+                    </div>
+                    
+                    <p id="modalDesc" class="text-gray-600 leading-relaxed"></p>
+                    
+                    <button onclick="contactSeller()" 
+                            class="mt-10 w-full bg-emerald-600 hover:bg-emerald-700 text-white py-5 text-xl font-semibold rounded-2xl">
+                        💬 Liên hệ ngay với chủ nhà
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const properties = [
+            {id:1, title:"Nhà phố 4 tầng mặt tiền 8m", location:"Phường Võ Cường, TP Bắc Ninh", price:"7.2 tỷ", type:"Nhà phố", area:"135", bed:4, bath:3, img:"https://picsum.photos/id/1015/600/400", desc:"Nhà mới xây 2025, full nội thất cao cấp, cách trung tâm 5 phút."},
+            {id:2, title:"Biệt thự song lập khu đô thị mới", location:"Xã Nam Sơn, Bắc Ninh", price:"12.5 tỷ", type:"Biệt thự", area:"280", bed:5, bath:4, img:"https://picsum.photos/id/133/600/400", desc:"View sông, sân vườn rộng, pháp lý đầy đủ, sẵn sàng công chứng."},
+            {id:3, title:"Đất nền 100m² KCN Quế Võ", location:"Xã Quế Tân, Bắc Ninh", price:"2.85 tỷ", type:"Đất nền", area:"100", bed:0, bath:0, img:"https://picsum.photos/id/201/600/400", desc:"Đất thổ cư 100%, dân cư đông đúc, gần khu công nghiệp lớn."},
+            {id:4, title:"Căn hộ chung cư 3PN view hồ", location:"TP Bắc Ninh", price:"4.1 tỷ", type:"Chung cư", area:"92", bed:3, bath:2, img:"https://picsum.photos/id/251/600/400", desc:"Full nội thất, hồ bơi, gym, an ninh 24/7."}
+        ];
+
+        function renderProperties(list) {
+            const container = document.getElementById('propertiesGrid');
+            container.innerHTML = '';
+            list.forEach(p => {
+                container.innerHTML += `
+                    <div onclick="showDetail(${p.id})" class="property-card bg-white rounded-3xl overflow-hidden cursor-pointer shadow">
+                        <img src="${p.img}" class="w-full h-56 object-cover">
+                        <div class="p-6">
+                            <div class="flex justify-between">
+                                <span class="bg-emerald-100 text-emerald-700 text-sm px-4 py-1 rounded-2xl">${p.type}</span>
+                                <span class="font-bold text-2xl text-emerald-600">${p.price}</span>
+                            </div>
+                            <h3 class="font-semibold text-xl mt-4 leading-tight">${p.title}</h3>
+                            <p class="text-gray-500 mt-2 flex items-center gap-1">
+                                <i class="fas fa-map-marker-alt"></i> ${p.location}
+                            </p>
+                            <div class="mt-6 flex gap-6 text-sm">
+                                <div><i class="fas fa-bed"></i> ${p.bed}</div>
+                                <div><i class="fas fa-bath"></i> ${p.bath}</div>
+                                <div><i class="fas fa-ruler"></i> ${p.area}m²</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterProperties() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const type = document.getElementById('typeFilter').value;
+            
+            const filtered = properties.filter(p => {
+                const matchSearch = p.title.toLowerCase().includes(search) || p.location.toLowerCase().includes(search);
+                const matchType = !type || p.type === type;
+                return matchSearch && matchType;
+            });
+            renderProperties(filtered);
+        }
+
+        function showDetail(id) {
+            const p = properties.find(x => x.id === id);
+            document.getElementById('modalImg').src = p.img;
+            document.getElementById('modalPrice').textContent = p.price;
+            document.getElementById('modalTitle').textContent = p.title;
+            document.getElementById('modalLocation').textContent = p.location;
+            document.getElementById('modalBed').textContent = p.bed;
+            document.getElementById('modalBath').textContent = p.bath;
+            document.getElementById('modalArea').textContent = p.area;
+            document.getElementById('modalDesc').textContent = p.desc;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        function showPostModal() {
+            alert("🔥 Chức năng đăng tin đang mở! Gọi ngay 0987.654.321 để đăng tin miễn phí trong hôm nay.");
+        }
+
+        function contactSeller() {
+            alert("✅ Đã gửi yêu cầu liên hệ!\nChủ nhà sẽ gọi lại trong 5 phút.");
+            closeModal();
+        }
+
+        // Khởi động
+        window.onload = () => renderProperties(properties);
+    </script>
+</body>
+</html>
